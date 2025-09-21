@@ -1,0 +1,20 @@
+# Server keystore (contains server cert + private key)
+keytool -genkeypair -alias myserver -keyalg RSA -keysize 2048 \
+  -keystore server-keystore.p12 -storetype PKCS12 -storepass changeit \
+  -dname "CN=myapp.example.com, OU=IT, O=MyCompany, L=City, ST=State, C=IN"
+
+# Import CA cert (that signed client certs) into truststore
+keytool -importcert -trustcacerts -alias clientCA \
+  -file ca.crt -keystore truststore.p12 -storetype PKCS12 -storepass changeit
+
+
+server:
+  port: 8443
+  ssl:
+    enabled: true
+    key-store: classpath:server-keystore.p12
+    key-store-password: changeit
+    key-store-type: PKCS12
+    trust-store: classpath:truststore.p12
+    trust-store-password: changeit
+    client-auth: need   # "need" = required, "want" = optional
